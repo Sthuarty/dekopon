@@ -114,6 +114,8 @@ pointer_source =
 # Gyro pointer sensitivity per axis, as a percentage of the default speed (100, default). 10-500.
 gyro_sensitivity_x =
 gyro_sensitivity_y =
+# Physical gyro orientation. 0: horizontal (default), 1: vertical (follows the screen direction).
+gyro_orientation =
 # Bitmask of screen-layout presets the R3 button cycles through (bit 0 = the first preset).
 # Defaults to every preset enabled. The quick menu always offers every layout.
 layout_cycle_mask =

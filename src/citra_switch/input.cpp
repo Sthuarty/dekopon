@@ -61,6 +61,7 @@ bool s_touch_active{};
 std::atomic<PointerSource> s_pointer_source{PointerSource::LeftStick};
 std::atomic<int> s_gyro_sensitivity_x{100};
 std::atomic<int> s_gyro_sensitivity_y{100};
+std::atomic<GyroOrientation> s_gyro_orientation{GyroOrientation::Horizontal};
 std::atomic<bool> s_pointer_mode{false};
 std::atomic<float> s_pointer_fx{0.5f};
 std::atomic<float> s_pointer_fy{0.5f};
@@ -464,8 +465,9 @@ void UpdateInput(const InputState& state) {
 
     EmuWindow_Switch* window = GetEmuWindow();
     const Layout::DisplayOrientation orientation =
-        window ? window->GetFramebufferLayout().GetOrientation()
-               : Layout::DisplayOrientation::Landscape;
+        GetGyroOrientation() == GyroOrientation::Vertical && window
+            ? window->GetFramebufferLayout().GetOrientation()
+            : Layout::DisplayOrientation::Landscape;
     if (state.motion.active) {
         StoreMotion(
             OrientToLayout(
@@ -557,6 +559,18 @@ void SetGyroSensitivity(int x_percent, int y_percent) {
                                std::memory_order_relaxed);
     s_gyro_sensitivity_y.store(std::clamp(y_percent, kGyroSensitivityMin, kGyroSensitivityMax),
                                std::memory_order_relaxed);
+}
+
+GyroOrientation GetGyroOrientation() {
+    return s_gyro_orientation.load(std::memory_order_relaxed);
+}
+
+void SetGyroOrientation(GyroOrientation orientation) {
+    s_gyro_orientation.store(orientation, std::memory_order_relaxed);
+}
+
+const char* GyroOrientationName(GyroOrientation orientation) {
+    return orientation == GyroOrientation::Vertical ? "Vertical" : "Horizontal (Default)";
 }
 
 bool IsPointerModeActive() {
