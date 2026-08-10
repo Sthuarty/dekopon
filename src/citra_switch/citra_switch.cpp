@@ -120,6 +120,14 @@ SwitchFrontend::MotionState PollMotion(PadState& pad) {
     }
 
     const u64 style_set = padGetStyleSet(&pad);
+    // Some compatible Joy-Cons leave the Handheld motion data empty. Automatic mode can use the
+    // console sensor because it follows the same physical movement, while explicit left/right
+    // choices must keep forcing the controller handle.
+    if ((style_set & HidNpadStyleTag_NpadHandheld) != 0 &&
+        source == SwitchFrontend::GyroSource::Automatic) {
+        return ReadSevenSixAxis();
+    }
+
     HidSixAxisSensorState sensor{};
     bool read = false;
 
