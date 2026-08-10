@@ -465,10 +465,17 @@ void UpdateInput(const InputState& state) {
                                                     std::memory_order_relaxed);
 
     EmuWindow_Switch* window = GetEmuWindow();
-    const Layout::DisplayOrientation orientation =
-        GetGyroOrientation() == GyroOrientation::Vertical && window
-            ? window->GetFramebufferLayout().GetOrientation()
-            : Layout::DisplayOrientation::Landscape;
+    Layout::DisplayOrientation orientation = Layout::DisplayOrientation::Landscape;
+    if (GetGyroOrientation() == GyroOrientation::Vertical) {
+        orientation = Layout::DisplayOrientation::Portrait;
+        if (window) {
+            const Layout::DisplayOrientation layout_orientation =
+                window->GetFramebufferLayout().GetOrientation();
+            if (layout_orientation != Layout::DisplayOrientation::Landscape) {
+                orientation = layout_orientation;
+            }
+        }
+    }
     if (state.motion.active) {
         StoreMotion(
             OrientToLayout(
